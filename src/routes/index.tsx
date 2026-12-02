@@ -6,24 +6,6 @@ import { PushAsk } from "@/components/push-ask";
 import { imageKitUrl } from "@/lib/imagekit";
 import { FeedImage, preloadFeedImage, preloadImage } from "@/components/feed-image";
 
-const TITLE_LINKS = new Set(["da", "de", "do", "das", "dos"]);
-
-/** Quem ou o quê no início do título ("Santos Silva", "Presidente da República", "Banda U2") fica destacado a amarelo. */
-function splitTitleLead(title: string): [string, string] {
-  const tokens = title.trim().split(/\s+/).filter(Boolean);
-  const isName = (token: string) => /^[\p{Lu}\d]/u.test(token);
-  let end = 0;
-  while (end < tokens.length && end < 4) {
-    const token = tokens[end] ?? "";
-    if (isName(token)) { end++; continue; }
-    if (end > 0 && TITLE_LINKS.has(token.toLowerCase()) && isName(tokens[end + 1] ?? "")) { end++; continue; }
-    break;
-  }
-  // Pelo menos duas palavras ficam fora do destaque; um título só com nomes não leva destaque.
-  if (end === 0 || tokens.length - end < 2) return ["", title];
-  return [tokens.slice(0, end).join(" "), tokens.slice(end).join(" ")];
-}
-
 function StoryTitle({
   title,
   open,
@@ -42,7 +24,6 @@ function StoryTitle({
       : words > 7
         ? "text-[clamp(1.72rem,7vw,2.25rem)]"
         : "text-[clamp(1.95rem,8vw,2.6rem)]";
-  const [lead, rest] = splitTitleLead(title);
 
   useEffect(() => {
     const el = ref.current;
@@ -63,9 +44,7 @@ function StoryTitle({
         }`}
         style={{ textShadow: "0 2px 14px rgba(0,0,0,0.55), 0 1px 2px rgba(0,0,0,0.6)" }}
       >
-        {lead ? <span className="text-yellow-400">{lead}</span> : null}
-        {lead && rest ? " " : null}
-        {rest}
+        {title}
       </h2>
       {overflows && (
         // Espaço que o "Ver mais" ocupava, agora por baixo dos botões: o título fica onde estava e os botões sobem para junto dele.
